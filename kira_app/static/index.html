@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KiraEndeks · Evimin Kira Değeri Ne Kadar?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/" class="logo">
+        <span class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-8.5Z" fill="currentColor"/></svg>
+        </span>
+        <span class="logo-text">kira<b>endeks</b></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#/" data-route="home">Kiramı Öğren</a>
+        <a href="#/piyasa" data-route="piyasa">Piyasa Analizi</a>
+        <a href="#/model" data-route="model">Model Performansı</a>
+        <a href="/portfolio" class="nav-portfolio">✦ Geliştirici Portfolyosu</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Menü">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HOME / VALUATION ============ -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><i class="dot"></i> Yapay zekâ destekli kira değerleme</span>
+            <h1>Evinizin kira değeri<br /><span class="accent">ne kadar?</span></h1>
+            <p class="lead">İstanbul'daki binlerce gerçek ilan verisiyle eğitilmiş modelimiz, konutunuzun
+              aylık kira değerini saniyeler içinde hesaplasın. Üstelik bölgenizle karşılaştırmalı raporu ücretsiz.</p>
+            <div class="hero-stats" id="heroStats">
+              <div><b data-stat="listings">–</b><span>Analiz edilen ilan</span></div>
+              <div><b data-stat="districts">–</b><span>İlçe</span></div>
+              <div><b data-stat="neighborhoods">–</b><span>Mahalle</span></div>
+            </div>
+            <ul class="hero-points">
+              <li><span class="check">✓</span> Mahalle bazında m² kira analizi</li>
+              <li><span class="check">✓</span> Benzer ilanlarla karşılaştırma</li>
+              <li><span class="check">✓</span> Üyelik gerektirmez, tamamen ücretsiz</li>
+            </ul>
+          </div>
+
+          <!-- Wizard -->
+          <div class="wizard card" id="wizard">
+            <div class="stepper">
+              <div class="step active" data-step="1"><span class="num">1</span><span class="lbl">Konum</span></div>
+              <div class="step-line"></div>
+              <div class="step" data-step="2"><span class="num">2</span><span class="lbl">Konut</span></div>
+              <div class="step-line"></div>
+              <div class="step" data-step="3"><span class="num">3</span><span class="lbl">Detaylar</span></div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="panel active" data-panel="1">
+              <h3>Konutunuz nerede?</h3>
+              <p class="muted">İlçe ve mahalle seçin. Mahalle listesi seçtiğiniz ilçeye göre filtrelenir.</p>
+              <label class="field-label">İl</label>
+              <div class="input static-input"><span class="pin">📍</span> İstanbul</div>
+              <label class="field-label">İlçe</label>
+              <div class="combo" id="comboDistrict" data-placeholder="İlçe arayın veya seçin"></div>
+              <label class="field-label">Mahalle</label>
+              <div class="combo" id="comboNeighborhood" data-placeholder="Önce ilçe seçin"></div>
+              <div class="loc-hint" id="locHint"></div>
+              <div class="panel-actions">
+                <span></span>
+                <button class="btn btn-primary" data-next="2" id="btnStep1" disabled>Devam Et <span class="arrow">→</span></button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="panel" data-panel="2">
+              <h3>Konut tipi ve oda sayısı</h3>
+              <label class="field-label">Konut tipi</label>
+              <div class="chips" id="typeChips"></div>
+              <label class="field-label">Oda sayısı</label>
+              <div class="chips" id="roomChips"></div>
+              <div class="stepper-row">
+                <div class="counter">
+                  <span>Oda</span>
+                  <div class="counter-ctrl">
+                    <button type="button" data-counter="room_count" data-delta="-1">−</button>
+                    <b id="cnt-room_count">2</b>
+                    <button type="button" data-counter="room_count" data-delta="1">+</button>
+                  </div>
+                </div>
+                <div class="counter">
+                  <span>Salon</span>
+                  <div class="counter-ctrl">
+                    <button type="button" data-counter="salon_count" data-delta="-1">−</button>
+                    <b id="cnt-salon_count">1</b>
+                    <button type="button" data-counter="salon_count" data-delta="1">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-ghost" data-prev="1">← Geri</button>
+                <button class="btn btn-primary" data-next="3">Devam Et <span class="arrow">→</span></button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="panel" data-panel="3">
+              <h3>Konut detayları</h3>
+              <label class="field-label">Brüt alan <span class="val" id="sizeVal">100 m²</span></label>
+              <div class="range-row">
+                <input type="range" id="sizeRange" min="20" max="500" step="5" value="100" />
+                <div class="input num-input"><input type="number" id="sizeInput" min="20" max="1000" value="100" /><span>m²</span></div>
+              </div>
+              <label class="field-label">Bina yaşı</label>
+              <div class="chips chips-sm" id="ageChips"></div>
+              <div class="range-row">
+                <input type="range" id="ageRange" min="0" max="60" step="1" value="10" />
+                <div class="input num-input"><input type="number" id="ageInput" min="0" max="100" value="10" /><span>yıl</span></div>
+              </div>
+              <label class="field-label">Bulunduğu kat</label>
+              <select class="input select" id="floorSelect"></select>
+              <div class="panel-actions">
+                <button class="btn btn-ghost" data-prev="2">← Geri</button>
+                <button class="btn btn-primary btn-lg" id="btnPredict">Kira Değerini Hesapla</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="container how" id="howItWorks">
+        <h2 class="section-title">Nasıl çalışır?</h2>
+        <div class="how-grid">
+          <div class="how-card"><div class="how-icon">📍</div><h4>Konumu seçin</h4><p>İlçe ve mahalle bilgisi, kira değerini en çok etkileyen faktördür.</p></div>
+          <div class="how-card"><div class="how-icon">🏠</div><h4>Özellikleri girin</h4><p>Konut tipi, oda sayısı, metrekare, bina yaşı ve kat bilgisi.</p></div>
+          <div class="how-card"><div class="how-icon">📊</div><h4>Raporunuzu alın</h4><p>Tahmini kira aralığı, bölge karşılaştırması ve benzer ilanlar.</p></div>
+        </div>
+      </div>
+
+      <!-- Loader -->
+      <div class="container" id="loader" hidden>
+        <div class="loader card">
+          <div class="spinner"></div>
+          <h3 id="loaderText">Bölgedeki ilanlar analiz ediliyor…</h3>
+          <p class="muted">Model mahalle verilerini ve benzer konutları karşılaştırıyor.</p>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="container result" id="result" hidden>
+        <div class="result-head card">
+          <div class="result-main">
+            <span class="eyebrow light">Tahmini aylık kira değeri</span>
+            <div class="price" id="resPrice">–</div>
+            <div class="range-wrap">
+              <div class="range-bar"><div class="range-fill"></div><div class="range-dot"></div></div>
+              <div class="range-labels">
+                <div><small>Alt değer</small><b id="resLow">–</b></div>
+                <div class="center"><small>Tahmin</small><b id="resMid">–</b></div>
+                <div class="right"><small>Üst değer</small><b id="resHigh">–</b></div>
+              </div>
+            </div>
+            <div class="summary-chips" id="resChips"></div>
+          </div>
+          <div class="result-side">
+            <div class="kpi-mini"><small>m² kira değeri</small><b id="resM2">–</b></div>
+            <div class="kpi-mini"><small>İlçedeki konumu</small><b id="resPct">–</b><span id="resPctText" class="muted"></span></div>
+            <button class="btn btn-light" id="btnNew">↺ Yeni Hesaplama</button>
+          </div>
+        </div>
+
+        <div class="grid-3" id="compareCards"></div>
+
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="card-head"><h3>m² kira karşılaştırması</h3><span class="muted">TL / m²</span></div>
+            <div class="chart-box"><canvas id="chM2"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>İlçedeki kira dağılımı</h3><span class="muted" id="histScope"></span></div>
+            <div class="chart-box"><canvas id="chHist"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Mahalle profili</h3><span class="muted" id="profileName"></span></div>
+            <div class="profile" id="profile"></div>
+          </div>
+          <div class="card map-card">
+            <div class="card-head"><h3>İlçe kira haritası</h3><span class="muted">Medyan m² kira</span></div>
+            <div class="map" id="mapResult"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Benzer ilanlar</h3><span class="muted" id="compScope"></span></div>
+          <div class="comps" id="comps"></div>
+        </div>
+
+        <p class="disclaimer">ⓘ Bu değerleme, hepsiemlak ilan verileriyle eğitilmiş bir makine öğrenmesi modelinin tahminidir;
+          resmi ekspertiz raporu yerine geçmez. Aralık, test verisindeki hataların %70'lik bandını gösterir.</p>
+      </div>
+    </section>
+
+    <!-- ============ MARKET ============ -->
+    <section class="view" id="view-piyasa" hidden>
+      <div class="page-head">
+        <div class="container page-head-inner">
+          <div>
+            <h1>Piyasa Analizi</h1>
+            <p class="muted">İstanbul kiralık konut piyasasının ilçe ve mahalle bazında görünümü.</p>
+          </div>
+          <div class="filter">
+            <label class="field-label">Bölge</label>
+            <select class="input select" id="marketDistrict"><option value="">Tüm İstanbul</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="kpis" id="marketKpis"></div>
+        <div class="grid-2">
+          <div class="card chart-card tall">
+            <div class="card-head"><h3>İlçelere göre medyan m² kira</h3><span class="muted">TL / m²</span></div>
+            <div class="chart-box tall"><canvas id="chDistricts"></canvas></div>
+          </div>
+          <div class="card map-card tall">
+            <div class="card-head"><h3>Kira haritası</h3><span class="muted">Daire büyüklüğü = ilan sayısı</span></div>
+            <div class="map tall" id="mapMarket"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="card-head"><h3>Oda tipine göre medyan kira</h3></div>
+            <div class="chart-box"><canvas id="chRooms"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>Metrekare – kira ilişkisi</h3></div>
+            <div class="chart-box"><canvas id="chScatter"></canvas></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="card-head"><h3>Bina yaşına göre m² kira</h3></div>
+            <div class="chart-box"><canvas id="chAge"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>En yüksek m² kiralı mahalleler</h3><span class="muted">min. 3 ilan</span></div>
+            <div class="table-wrap"><table class="table" id="neighTable"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MODEL ============ -->
+    <section class="view" id="view-model" hidden>
+      <div class="page-head">
+        <div class="container page-head-inner">
+          <div>
+            <h1>Model Performansı</h1>
+            <p class="muted" id="modelSub">Modelin daha önce görmediği test ilanları üzerindeki başarısı.</p>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="kpis" id="modelKpis"></div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="card-head"><h3>Gerçek vs tahmin</h3><span class="muted">Test seti, TL</span></div>
+            <div class="chart-box"><canvas id="chActual"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>Hata dağılımı</h3><span class="muted">(Tahmin − Gerçek) / Gerçek</span></div>
+            <div class="chart-box"><canvas id="chErr"></canvas></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="card-head"><h3>Özellik önemi</h3><span class="muted">Permütasyon önemi</span></div>
+            <div class="chart-box"><canvas id="chImp"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Model karşılaştırması</h3></div>
+            <div class="table-wrap"><table class="table" id="modelTable"></table></div>
+            <div class="note">
+              <b>Veri sızıntısı giderildi.</b> Eski modelde <code>fiyat / m²</code> özelliği her ilanın kendi fiyatından
+              hesaplandığı için skorlar yapay olarak yüksekti (R² ≈ 0.99). Yeni modelde m² kira seviyeleri yalnızca eğitim
+              verisinden mahalle/ilçe medyanı olarak hesaplanıyor; burada gördüğünüz değerler gerçek kullanımı yansıtır.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo-text small">kira<b>endeks</b></span>
+      <span class="muted">Veri kaynağı: hepsiemlak.com ilanları · Makine öğrenmesi projesi</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
