@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.ipynb
+*.csv
+*.pkl
+hepsiemlak/
+
+
+*.pdf
+
+
